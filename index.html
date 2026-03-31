@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dev Tracker</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#F8FAFC;--s:#FFF;--b:#E2E8F0;--bl:#F1F5F9;--t:#1E293B;--t2:#64748B;--m:#94A3B8;--dk:#1E293B;--dk2:#334155;--blue:#2563EB;--bbg:#EFF6FF;--grn:#16A34A;--gbg:#F0FDF4;--red:#DC2626;--rbg:#FEF2F2;--yel:#D97706;--ybg:#FFFBEB;--mn:'IBM Plex Mono',monospace;--sn:'IBM Plex Sans',sans-serif}
+body{font-family:var(--sn);background:var(--bg);color:var(--t);font-size:13px}
+
+.hdr{background:var(--dk);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;flex-wrap:wrap;gap:8px}
+.hdr h1{font-size:15px;font-weight:700;color:#F8FAFC}.hdr-sub{font-size:10px;color:var(--m);font-family:var(--mn);margin-top:2px}
+.tabs{display:flex;gap:2px;background:var(--dk2);border-radius:6px;padding:3px}
+.tab{padding:7px 14px;border:none;border-radius:4px;cursor:pointer;font-family:var(--mn);font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;background:0;color:var(--t2);transition:.15s}
+.tab.on{background:var(--dk);color:#F8FAFC;box-shadow:0 1px 3px rgba(0,0,0,.3)}.tab:hover:not(.on){color:#CBD5E1}
+
+.wrap{max-width:1300px;margin:0 auto;padding:20px 16px}
+.card{background:var(--s);border:1px solid var(--b);border-radius:8px;margin-bottom:14px;overflow:hidden}
+.card-h{padding:10px 16px;border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
+.card-t{font-family:var(--mn);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--m)}
+.lbl{font-family:var(--mn);font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--m);margin-bottom:3px}
+
+.sums{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.sc{background:var(--s);border:1px solid var(--b);border-radius:8px;padding:12px 14px}
+.sv{font-size:20px;font-weight:700;letter-spacing:-.02em}.ss{font-size:10px;color:var(--m);margin-top:1px}
+
+/* ENTRY */
+.ebox{padding:16px;background:#FAFBFC;border-bottom:1px solid var(--b)}
+.big-in{width:100%;padding:10px 12px;border:2px solid var(--b);border-radius:8px;font-size:14px;font-family:var(--sn);outline:0;transition:.15s}
+.big-in:focus{border-color:var(--blue)}.big-in::placeholder{color:#CBD5E1}
+.sbox{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:var(--s);border:1px solid var(--b);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:50;display:none;overflow:hidden;max-height:320px;overflow-y:auto}
+.sbox.show{display:block}
+.si{padding:10px 14px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--bl);transition:.1s;gap:8px}
+.si:hover,.si.sel{background:var(--bbg)}.si:last-child{border:0}
+.si-name{font-weight:600;font-size:12px}.si-path{font-size:10px;color:var(--m);margin-top:1px}
+.si-code{font-family:var(--mn);font-size:9px;color:var(--m)}.si-match{font-size:10px;font-family:var(--mn);font-weight:600;text-align:right;min-width:80px}
+.sh{padding:6px 14px;font-size:10px;color:var(--m);background:#FAFBFC;font-family:var(--mn);border-bottom:1px solid var(--bl)}
+.erow{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin-top:10px}
+.ef label{display:block}.ef input,.ef select{padding:7px 9px;border:1px solid var(--b);border-radius:5px;font-size:12px;outline:0;font-family:var(--sn)}
+.ef input:focus{border-color:var(--blue)}
+.num-in{width:70px;font-family:var(--mn)!important;text-align:right}
+.amt-in{width:100px;font-family:var(--mn)!important;text-align:right}
+.date-in{width:130px}.link-in{width:180px}
+.total-display{font-family:var(--mn);font-size:14px;font-weight:700;padding:7px 0;min-width:90px}
+.ptog{display:flex;gap:0;border:1px solid var(--b);border-radius:5px;overflow:hidden}
+.po{padding:7px 12px;font-size:11px;font-weight:600;cursor:pointer;background:var(--s);color:var(--t2);border:0;font-family:var(--mn);transition:.15s}
+.po.on{background:var(--dk);color:#F8FAFC}
+.tax-check{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:11px;font-family:var(--mn);color:var(--t2);padding:7px 0}
+.tax-check input{width:16px;height:16px;cursor:pointer;accent-color:var(--blue)}
+.cpick{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:6px;background:var(--bbg);color:var(--blue);font-size:11px;font-weight:600;font-family:var(--mn);margin-top:6px}
+.cpick .x{cursor:pointer;opacity:.6;margin-left:2px}.cpick .x:hover{opacity:1}
+
+.btn{padding:7px 16px;border:none;border-radius:5px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--sn);transition:.15s;white-space:nowrap}
+.bp{background:var(--dk);color:#F8FAFC}.bp:hover{background:var(--dk2)}.bp:disabled{background:var(--b);color:var(--m);cursor:default}
+.bs{padding:4px 10px;font-size:10px}.bg{background:0;color:var(--t2);border:1px solid var(--b)}.bg:hover{background:var(--bg)}
+.br{background:0;color:var(--red);border:1px solid #FECACA}.br:hover{background:var(--rbg)}
+
+/* GRID */
+.gw{overflow-x:auto}
+table.cg{width:100%;border-collapse:collapse;font-size:11px}
+.cg th{font-family:var(--mn);font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--m);padding:7px 6px;text-align:right;border-bottom:2px solid var(--b);background:var(--s);white-space:nowrap;position:sticky;top:0;z-index:2}
+.cg th:first-child{text-align:left;min-width:240px}
+.cg td{padding:6px 6px;text-align:right;border-bottom:1px solid var(--bl);font-family:var(--mn);font-size:10px;color:var(--t2);white-space:nowrap}
+.cg td:first-child{text-align:left;font-family:var(--sn);color:var(--t)}
+.cg .ed{cursor:pointer}.cg .ed:hover{background:var(--bbg)}
+.neg{color:var(--red)!important}.pos{color:var(--grn)!important}
+.ci{width:80px;padding:2px 4px;border:1px solid var(--blue);border-radius:3px;font-family:var(--mn);font-size:10px;text-align:right;outline:0;background:var(--bbg)}
+
+.cg tr[data-type="sec"] td{background:#E2E8F0;font-weight:700;font-size:13px;color:var(--t);padding:8px 6px;font-family:var(--sn);letter-spacing:.02em}
+.cg tr[data-type="div"] td{background:#F0F4F8;font-weight:700;font-size:12px;color:var(--t);padding:8px 6px;cursor:pointer;font-family:var(--sn);border-bottom:1px solid var(--b)}
+.cg tr[data-type="div"]:hover td{background:#E8ECF1}
+.cg tr[data-type="sub"] td{background:#FAFBFC;font-weight:600;font-size:11px;color:var(--t);padding:7px 6px;cursor:pointer;border-bottom:1px solid var(--b)}
+.cg tr[data-type="sub"]:hover td{background:#F0F4F8}
+.cg tr[data-type="item"] td{font-size:10px;padding:5px 6px 5px 48px}
+.cg tr[data-type="item"] td:first-child{color:var(--t2);font-weight:400}
+.cg tr[data-type="hint"] td{font-size:10px;padding:6px;text-align:center;color:var(--m);font-style:italic;font-family:var(--sn)}
+.cg tr.tot td{font-weight:700;border-top:2px solid var(--b);background:#FAFBFC;color:var(--t);font-size:11px}
+.cg tr.grand td{font-weight:700;border-top:3px solid var(--t);background:var(--dk);color:#F8FAFC;font-size:11px;padding:8px 6px}
+
+.arrow{display:inline-block;width:16px;font-size:10px;color:var(--m);transition:transform .15s;user-select:none}
+.arrow.open{transform:rotate(90deg)}
+
+/* PURCHASE LOG */
+.ptbl{width:100%;border-collapse:collapse;font-size:12px}
+.ptbl th{font-family:var(--mn);font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--m);padding:7px 8px;text-align:left;border-bottom:2px solid var(--b);white-space:nowrap}
+.ptbl td{padding:7px 8px;border-bottom:1px solid var(--bl);vertical-align:middle;font-size:12px}
+.ptbl tr:hover{background:#FAFBFC}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;font-size:10px;font-weight:600;font-family:var(--mn)}
+.b-g{background:var(--gbg);color:var(--grn)}.b-y{background:var(--ybg);color:var(--yel)}.b-b{background:var(--bbg);color:var(--blue)}.b-r{background:var(--rbg);color:var(--red)}.b-x{background:#F1F5F9;color:var(--t2)}
+.tax-badge{background:#F3E8FF;color:#7C3AED}
+
+.empty{padding:40px;text-align:center;color:var(--m)}
+.tb{display:none}.tb.on{display:block}
+.burn-bar{height:12px;background:#F1F5F9;border-radius:6px;overflow:hidden;display:flex}
+.coming{padding:48px;text-align:center;color:var(--m);font-size:14px}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div><h1>Triple-Decker Development</h1><div class="hdr-sub" id="hSub">Loading...</div></div>
+  <div class="tabs" id="tabBar">
+    <button class="tab on" data-tab="overview">Overview</button>
+    <button class="tab" data-tab="money">Money</button>
+    <button class="tab" data-tab="milestones">Milestones</button>
+    <button class="tab" data-tab="decisions">Decisions</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="tb on" id="t-overview">
+    <div class="sums" id="oSums"></div>
+    <div class="card"><div class="card-h"><span class="card-t">Budget Burn</span><span id="burnLbl" style="font-size:10px;font-family:var(--mn);color:var(--m)"></span></div><div style="padding:14px 16px"><div class="burn-bar" id="burnBar"></div><div style="display:flex;gap:16px;margin-top:6px" id="burnLeg"></div></div></div>
+    <div class="card"><div class="card-h"><span class="card-t">Recent Purchases</span></div><div id="recentAct" style="padding:8px 16px"></div></div>
+  </div>
+
+  <div class="tb" id="t-money">
+    <div class="sums" id="mSums"></div>
+    <div class="card">
+      <div class="card-h"><span class="card-t">Log a Purchase</span><span style="font-size:10px;color:var(--m);font-family:var(--mn)">Type what you bought — we'll match the cost code</span></div>
+      <div class="ebox">
+        <div style="position:relative">
+          <input type="text" class="big-in" id="txWhat" placeholder='What did you buy?  e.g. "50 sheets plywood" or "refrigerator for unit 2"' autocomplete="off">
+          <div class="sbox" id="sBox"></div>
+          <div id="cPicked"></div>
+        </div>
+        <div class="erow">
+          <div class="ef"><label class="lbl">Qty</label><input type="number" class="num-in" id="txQty" placeholder="1" min="1" value="1"></div>
+          <div class="ef"><label class="lbl">Unit Price</label><input type="number" class="amt-in" id="txUnit" placeholder="0.00"></div>
+          <div class="ef"><label class="lbl">Total</label><div class="total-display" id="txTotal">$0</div></div>
+          <div class="ef"><label class="lbl">Date</label><input type="date" class="date-in" id="txDate"></div>
+          <div class="ef"><label class="lbl">Paid?</label><div class="ptog" id="paidToggle"><button class="po on" data-v="y">Yes</button><button class="po" data-v="n">Not yet</button></div></div>
+          <div class="ef"><label class="lbl">Tax Exempt?</label><label class="tax-check"><input type="checkbox" id="txTaxEx"><span>Exempt</span></label></div>
+          <div class="ef"><label class="lbl">Link / PO #</label><input type="text" class="link-in" id="txLink" placeholder="URL or ref"></div>
+          <div class="ef"><label class="lbl">&nbsp;</label><button class="btn bp" id="btnLogIt">Log It</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><span class="card-t">Budget Grid</span>
+        <div style="display:flex;gap:6px">
+          <button class="btn bs bg" id="btnExpand">Expand All</button>
+          <button class="btn bs bg" id="btnCollapse">Collapse All</button>
+          <button class="btn bs bg" id="btnTog">Show all rows</button>
+        </div>
+      </div>
+      <div class="gw"><table class="cg" id="cGrid"></table></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><span class="card-t">Purchase History</span><span style="font-size:10px;color:var(--m);font-family:var(--mn)">🔒 Locked on save</span></div>
+      <div style="display:flex;gap:6px;padding:8px 16px;border-bottom:1px solid var(--b);background:#FAFBFC;align-items:center;flex-wrap:wrap">
+        <span class="lbl" style="margin:0">Filter:</span>
+        <select id="fC" style="padding:4px 6px;border:1px solid var(--b);border-radius:4px;font-size:10px;font-family:var(--mn)"><option value="">All</option></select>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="ptbl"><thead><tr><th>Date</th><th>What</th><th>Cost Code</th><th style="text-align:right">Qty</th><th style="text-align:right">Unit</th><th style="text-align:right">Total</th><th>Paid?</th><th>Material</th><th>Tax</th><th></th></tr></thead><tbody id="pBd"></tbody></table>
+        <div class="empty" id="pEm"><p>No purchases yet.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tb" id="t-milestones"><div class="coming"><p>Milestone Tracker — coming next</p></div></div>
+  <div class="tb" id="t-decisions"><div class="coming"><p>Decision Log — coming soon</p></div></div>
+</div>
+
+<script>
+// ================================================================
+// COST CODE DATA (same structure as before)
+// ================================================================
+const DIVS=[
+{id:"D01",name:"General Requirements",sec:"hard",subs:[
+{id:"01001000",name:"Project Administration",items:[{id:"01001001",name:"Project Manager"},{id:"01001005",name:"Superintendent"},{id:"01001010",name:"Assistant Superintendent"},{id:"01001015",name:"Project Engineer (Rough)"},{id:"01001020",name:"Project Engineer (Finish)"},{id:"01001025",name:"On-Site Project Admin"},{id:"01001030",name:"Turnover Crew/Labor"},{id:"01001065",name:"Benefits"},{id:"01001070",name:"Payroll Taxes"}]},
+{id:"01010000",name:"Site Office",items:[{id:"01010001",name:"Office Trailer"},{id:"01010005",name:"Office Supplies"},{id:"01010020",name:"Office Equipment"},{id:"01010025",name:"Temp Electric Hook Up"},{id:"01010045",name:"Temp Electric Service"},{id:"01010060",name:"Temp Water Service"}]},
+{id:"01020000",name:"Temp On-Site Facilities",items:[{id:"01020060",name:"Temporary Lighting"},{id:"01020065",name:"Temp Fire Protection"},{id:"01020070",name:"Toilets/Porta-Potties"},{id:"01020075",name:"Construction Fencing"}]},
+{id:"01030000",name:"Equipment Rentals & Services",items:[{id:"01030001",name:"Dumpsters/Trash Removal"},{id:"01030005",name:"Storage Trailers"},{id:"01030010",name:"Crane/Hoisting"},{id:"01030015",name:"Lull/Telehandler"},{id:"01030025",name:"Man Lift/Scissor Lift"},{id:"01030035",name:"Generator"},{id:"01030045",name:"Temporary Heating"}]},
+{id:"01040000",name:"Professional Services",items:[{id:"01040001",name:"Civil Engineering"},{id:"01040005",name:"Geotechnical Engineering"},{id:"01040010",name:"Environmental Consultant"},{id:"01040015",name:"Architectural Consultant"},{id:"01040025",name:"Structural Engineering"},{id:"01040030",name:"MEP Engineering"},{id:"01040035",name:"Testing & Inspection"},{id:"01040055",name:"Survey"},{id:"01040075",name:"Legal Services"}]},
+{id:"01050000",name:"Other Gen Requirements",items:[{id:"01050001",name:"Permits"},{id:"01050005",name:"Photography"},{id:"01050015",name:"Project Signage"},{id:"01050020",name:"As-Built Drawings"},{id:"01050025",name:"Site Tools & Equipment"},{id:"01050055",name:"Security Services"},{id:"01050060",name:"Safety Materials"},{id:"01050065",name:"Safety Services"}]}
+]},
+{id:"D02",name:"Site Improvements",sec:"hard",subs:[
+{id:"02045000",name:"Demolition & Abatement",items:[]},{id:"02050000",name:"Earthwork & Grading",items:[]},{id:"02110000",name:"Backfill",items:[]},{id:"02120000",name:"Dewatering",items:[]},
+{id:"02140000",name:"Foundation Enhancement",items:[{id:"02140001",name:"Compaction Grouting"},{id:"02140005",name:"Pile Foundations"},{id:"02140010",name:"Impact Piers/Geopiers"}]},
+{id:"02150000",name:"Utility Distribution",items:[{id:"02150010",name:"Sanitary Sewer Main"},{id:"02150015",name:"Sanitary Sewer Lateral"},{id:"02150020",name:"Stormwater Main"},{id:"02150030",name:"Gas Main"},{id:"02150040",name:"Electric Primary"},{id:"02150065",name:"Site Lighting Fixtures"},{id:"02150075",name:"Water Domestic Main"},{id:"02150105",name:"Fire Hydrants"}]},
+{id:"02160000",name:"Site Curbing",items:[]},{id:"02170000",name:"Walkways Concrete",items:[]},{id:"02240000",name:"Paving",items:[]},{id:"02290000",name:"Retaining Walls",items:[]},{id:"02300000",name:"Landscaping",items:[]},{id:"02320000",name:"Irrigation",items:[]},{id:"02330000",name:"Ornamental Fencing & Railings",items:[]}
+]},
+{id:"D03",name:"Concrete",sec:"hard",subs:[
+{id:"03001000",name:"Structural Concrete",items:[{id:"03001005",name:"Foundation Building"},{id:"03001010",name:"Footings"},{id:"03001015",name:"Grade Beams"},{id:"03001020",name:"Slab on Grade"},{id:"03001025",name:"Pre-Cast"},{id:"03001030",name:"CIP Columns"},{id:"03001035",name:"CIP Walls"},{id:"03001050",name:"Formwork"}]},
+{id:"03010000",name:"Winter Conditions",items:[]},{id:"03020000",name:"Gypsum Underlayment",items:[]}
+]},
+{id:"D04",name:"Masonry",sec:"hard",subs:[{id:"04001000",name:"CMU Walls",items:[]},{id:"04010000",name:"Brick Veneer",items:[]},{id:"04020000",name:"Cultured Stone",items:[]},{id:"04030000",name:"Stucco",items:[]},{id:"04050000",name:"Scaffolding",items:[]}]},
+{id:"D05",name:"Metals",sec:"hard",subs:[
+{id:"05001000",name:"Structural Steel",items:[{id:"05001001",name:"Columns"},{id:"05001005",name:"Beams"},{id:"05001010",name:"Deck"},{id:"05001020",name:"Erection"}]},
+{id:"05010000",name:"Metal Stairs & Railings",items:[]},
+{id:"05030000",name:"Miscellaneous Metals",items:[{id:"05030001",name:"Lintels Material"},{id:"05030005",name:"Lintels Install"},{id:"05030020",name:"Ornamental Railings Material"},{id:"05030025",name:"Ornamental Railings Install"}]}
+]},
+{id:"D06",name:"Wood & Plastics",sec:"hard",subs:[
+{id:"06001000",name:"Rough Carpentry Labor",items:[]},
+{id:"06020000",name:"Rough Carpentry Material",items:[{id:"06020001",name:"Wall Panels"},{id:"06020005",name:"Wood Box Stairs"},{id:"06020010",name:"Wood Floor Trusses"},{id:"06020015",name:"Wood Roof Trusses"},{id:"06020020",name:"Subfloor"},{id:"06020025",name:"Exterior Wall Sheathing"},{id:"06020030",name:"Interior Wall Sheathing"},{id:"06020035",name:"Roof Sheathing"},{id:"06020040",name:"Hardware"},{id:"06020045",name:"Fasteners"},{id:"06020050",name:"Dimensional Loose Lumber"},{id:"06020055",name:"Blocking Lumber"},{id:"06020070",name:"Metal Studs & Track"}]},
+{id:"06040000",name:"Finish Carpentry Labor",items:[]},{id:"06050000",name:"Interior Millwork & Trim Units",items:[]},{id:"06070000",name:"Exterior Millwork & Trim",items:[]}
+]},
+{id:"D07",name:"Thermal & Moisture",sec:"hard",subs:[
+{id:"07001000",name:"Waterproofing",items:[]},{id:"07020000",name:"Fireproofing",items:[]},{id:"07030000",name:"Firestopping",items:[]},{id:"07040000",name:"Soundproofing",items:[]},
+{id:"07050000",name:"Insulation",items:[{id:"07050001",name:"Fiberglass Batt"},{id:"07050005",name:"Fiberglass Blown"},{id:"07050015",name:"Spray Foam"},{id:"07050020",name:"Rigid Foam"},{id:"07050025",name:"Pipe Wrap"}]},
+{id:"07060000",name:"Roofing",items:[{id:"07060001",name:"Asphalt Shingle"},{id:"07060005",name:"EPDM/TPO"},{id:"07060010",name:"Metal Roofing"},{id:"07060020",name:"Felt Paper"},{id:"07060040",name:"Metal Flashings"},{id:"07060060",name:"Sealants"}]},
+{id:"07070000",name:"Siding",items:[{id:"07070001",name:"Fiber Cement"},{id:"07070005",name:"Vinyl"},{id:"07070010",name:"Metal Siding"},{id:"07070025",name:"Building Wrap/Membrane"},{id:"07070040",name:"Metal Flashings"},{id:"07070060",name:"Sealants"}]},
+{id:"07090000",name:"Gutters",items:[]},{id:"07100000",name:"Downspouts",items:[]},{id:"07130000",name:"Sealants",items:[]},{id:"07140000",name:"Caulking",items:[]}
+]},
+{id:"D08",name:"Doors & Windows",sec:"hard",subs:[
+{id:"08001000",name:"Commercial Doors & Hardware",items:[{id:"08001001",name:"Hollow Metal Doors/Frames Material"},{id:"08001005",name:"Hollow Metal Doors/Frames Install"}]},
+{id:"08010000",name:"Interior Doors & Hardware",items:[{id:"08010001",name:"Unit Entry Doors Material"},{id:"08010005",name:"Unit Entry Doors Install"},{id:"08010020",name:"Unit Interior Doors Material"},{id:"08010025",name:"Unit Interior Doors Install"}]},
+{id:"08020000",name:"Exterior Doors",items:[]},{id:"08050000",name:"Vinyl Windows",items:[]},{id:"08060000",name:"Window Screens",items:[]},{id:"08070000",name:"Storefront",items:[]},{id:"08090000",name:"Garage Doors",items:[]}
+]},
+{id:"D09",name:"Finishes",sec:"hard",subs:[
+{id:"09001000",name:"Drywall Labor",items:[{id:"09001001",name:"Hang"},{id:"09001005",name:"Finish/Tape"}]},
+{id:"09010000",name:"Drywall Material",items:[{id:"09010001",name:"Type C"},{id:"09010005",name:"Type X"},{id:"09010010",name:"Moisture Resistant"},{id:"09010030",name:"Resilient Channel"},{id:"09010035",name:"Metal Studs & Track"}]},
+{id:"09060000",name:"Painting Interior",items:[]},{id:"09070000",name:"Painting Exterior",items:[]},{id:"09090000",name:"Acoustical Ceiling",items:[]},
+{id:"09100000",name:"Flooring",items:[{id:"09100001",name:"Ceramic Tile"},{id:"09100005",name:"Natural Stone"},{id:"09100010",name:"Hardwood"},{id:"09100015",name:"Carpet Units"},{id:"09100025",name:"Vinyl/LVP"},{id:"09100040",name:"Installation"}]},
+{id:"09110000",name:"Cleaning",items:[{id:"09110001",name:"Rough Clean"},{id:"09110050",name:"Final Clean"}]},{id:"09120000",name:"Turnover & Punch Labor",items:[]}
+]},
+{id:"D10",name:"Specialties",sec:"hard",subs:[
+{id:"10010000",name:"Fireplace",items:[]},{id:"10030000",name:"Signage",items:[]},{id:"10050000",name:"Mirrors",items:[]},{id:"10080000",name:"Fire Extinguishers",items:[]},{id:"10110000",name:"Mailboxes",items:[]},{id:"10120000",name:"Wire Shelving",items:[]},{id:"10130000",name:"Medicine Cabinets",items:[]},{id:"10150000",name:"Bath Accessories",items:[]},{id:"10160000",name:"Shower Doors",items:[]},{id:"10170000",name:"Blinds",items:[]}
+]},
+{id:"D11",name:"Equipment",sec:"hard",subs:[
+{id:"11030000",name:"Appliances Residential",items:[{id:"11030001",name:"Refrigerator"},{id:"11030005",name:"Range/Oven"},{id:"11030025",name:"Microwave Hood"},{id:"11030035",name:"Dishwasher"},{id:"11030040",name:"Garbage Disposal"},{id:"11030045",name:"Washer Standard"},{id:"11030050",name:"Dryer Standard"},{id:"11030080",name:"Installation"}]}
+]},
+{id:"D12",name:"Furnishings",sec:"hard",subs:[
+{id:"12001000",name:"Kitchen & Bath Cabinetry Units",items:[{id:"12001001",name:"Kitchen Cabinets Material"},{id:"12001005",name:"Kitchen Cabinets Install"},{id:"12001010",name:"Vanity Cabinets Material"},{id:"12001015",name:"Vanity Cabinets Install"}]},
+{id:"12030000",name:"Countertops Units",items:[{id:"12030001",name:"Laminate Countertops"},{id:"12030010",name:"Cultured Marble Vanity"},{id:"12030020",name:"Granite/Stone Countertops"},{id:"12030025",name:"Granite/Stone Vanity"}]},
+{id:"12050000",name:"Cabinet Hardware",items:[]}
+]},
+{id:"D14",name:"Conveying Systems",sec:"hard",subs:[{id:"14001000",name:"Elevators",items:[{id:"14001001",name:"Equipment"},{id:"14001005",name:"Cab Upgrades"}]}]},
+{id:"D15",name:"Mechanical",sec:"hard",subs:[
+{id:"15001000",name:"Plumbing Rough",items:[]},{id:"15010000",name:"Plumbing Finish",items:[]},{id:"15020000",name:"Plumbing Fixtures",items:[]},
+{id:"15100000",name:"Sprinkler System",items:[]},{id:"15200000",name:"HVAC Rough",items:[]},{id:"15210000",name:"HVAC Finish",items:[]},{id:"15220000",name:"HVAC Equipment",items:[]}
+]},
+{id:"D16",name:"Electrical",sec:"hard",subs:[
+{id:"16001000",name:"Electrical Rough",items:[]},{id:"16010000",name:"Electrical Finish",items:[]},{id:"16020000",name:"Electrical Fixtures",items:[]},
+{id:"16100000",name:"Security & Access Control",items:[]},{id:"16400000",name:"Fire Alarm",items:[]}
+]},
+{id:"D17",name:"Bonds & Insurance",sec:"hard",subs:[{id:"17001000",name:"Performance & Payment Bonds",items:[]},{id:"17010000",name:"Builders Risk Insurance",items:[]},{id:"17020000",name:"General Liability",items:[]},{id:"17050000",name:"Permit Fees",items:[]},{id:"17060000",name:"Utility Fees",items:[]}]},
+{id:"D18",name:"GC / Construction Mgmt",sec:"hard",subs:[{id:"19001000",name:"Construction Mgmt Fee",items:[]}]},
+{id:"D19",name:"Contingency CM Risk",sec:"hard",subs:[{id:"20001000",name:"CM In-Scope Contingency",items:[]}]},
+{id:"D20",name:"Contingency Owner",sec:"hard",subs:[{id:"21001000",name:"Owner Contingency",items:[]}]},
+{id:"D40",name:"Land",sec:"land",subs:[{id:"40001000",name:"Deposits",items:[]},{id:"40020000",name:"Land Acquisition",items:[]},{id:"40030000",name:"Building Acquisition",items:[]}]},
+{id:"D50",name:"Closing Costs",sec:"land",subs:[{id:"50001000",name:"Broker Commissions",items:[]},{id:"50010000",name:"Bank Fees Senior Debt",items:[]},{id:"50060000",name:"Transfer Tax",items:[]},{id:"50070000",name:"Title Insurance",items:[]},{id:"50080000",name:"Recording & Endorsements",items:[]}]},
+{id:"D51",name:"Permits & Fees",sec:"soft",subs:[
+{id:"51001000",name:"Permits",items:[{id:"51001005",name:"Building Permits Structures"},{id:"51001015",name:"HVAC Permits"},{id:"51001020",name:"Plumbing Permits"},{id:"51001025",name:"Electrical Permits"},{id:"51001055",name:"C.O. Fees"}]},
+{id:"51010000",name:"Approval & Application Fees",items:[{id:"51010065",name:"Zoning Application"},{id:"51010095",name:"Water Meter Hookup"},{id:"51010100",name:"Sewer Meter Hookup"}]},
+{id:"51030000",name:"Inspection Fees",items:[]},{id:"51040000",name:"Impact Fees",items:[]}
+]},
+{id:"D52",name:"Architectural",sec:"soft",subs:[{id:"52050000",name:"Schematic Design",items:[]},{id:"52060000",name:"Design Development",items:[]},{id:"52070000",name:"Construction Documents",items:[]},{id:"52100000",name:"Construction Administration",items:[]},{id:"52160000",name:"Interior Design",items:[]},{id:"52180000",name:"Landscape Design",items:[]}]},
+{id:"D53",name:"Engineering",sec:"soft",subs:[{id:"53001000",name:"Civil Design",items:[]},{id:"53010000",name:"Survey",items:[]},{id:"53080000",name:"Geotechnical",items:[]},{id:"53090000",name:"Structural Design",items:[]},{id:"53110000",name:"MEPFP Design",items:[]}]},
+{id:"D54",name:"Environmental",sec:"soft",subs:[{id:"54010000",name:"Phase I",items:[]},{id:"54020000",name:"Phase II",items:[]},{id:"54040000",name:"Hazardous Materials",items:[]}]},
+{id:"D55",name:"Legal",sec:"soft",subs:[{id:"55001000",name:"Acquisitions",items:[]},{id:"55020000",name:"Approvals",items:[]},{id:"55030000",name:"Financing",items:[]},{id:"55050000",name:"Construction Loan",items:[]},{id:"55090000",name:"Construction Contracts",items:[]}]},
+{id:"D56",name:"Marketing & Leasing",sec:"soft",subs:[{id:"56001000",name:"Marketing & Advertising",items:[{id:"56001001",name:"Leasing Commissions"},{id:"56001005",name:"Market Studies"},{id:"56001080",name:"Photography"},{id:"56001185",name:"Website"}]}]},
+{id:"D57",name:"Project Fees",sec:"soft",subs:[{id:"57020000",name:"Development Fee",items:[]},{id:"57030000",name:"Project Management Fee",items:[]}]},
+{id:"D58",name:"Financing Costs",sec:"soft",subs:[
+{id:"58001000",name:"Construction Loan Closing",items:[{id:"58001001",name:"Bank Fee"},{id:"58001005",name:"Appraisal"},{id:"58001010",name:"Mortgage Broker Fee"},{id:"58001015",name:"Title Insurance"}]},
+{id:"58010000",name:"Interest & Operating Deficit",items:[{id:"58010010",name:"Construction Loan Interest"},{id:"58010015",name:"Operating Deficit"},{id:"58010020",name:"Land Loan Interest"}]}
+]},
+{id:"D59",name:"Accounting",sec:"soft",subs:[{id:"59001000",name:"Accounting Fee",items:[]},{id:"59010000",name:"Tax Returns",items:[]}]},
+{id:"D60",name:"Taxes Insurance & Other",sec:"soft",subs:[{id:"60001000",name:"Real Estate Taxes",items:[]},{id:"60010000",name:"Insurance",items:[{id:"60001001",name:"Builders Risk"},{id:"60001005",name:"Liability"},{id:"60001010",name:"Environmental Insurance"}]},{id:"60020000",name:"Site Operations",items:[]}]},
+{id:"D61",name:"Soft Cost Contingency",sec:"soft",subs:[{id:"61001000",name:"Soft Cost Contingency",items:[]}]},
+];
+
+const SEC_ORDER=[
+{key:"hard",label:"Hard Costs",divIds:DIVS.filter(d=>d.sec==="hard").map(d=>d.id)},
+{key:"land",label:"Land",divIds:DIVS.filter(d=>d.sec==="land").map(d=>d.id)},
+{key:"soft",label:"Soft Costs",divIds:DIVS.filter(d=>d.sec==="soft").map(d=>d.id)},
+];
+
+// Flatten
+const ALL_CODES=[];
+DIVS.forEach(div=>{
+ALL_CODES.push({code:div.id,name:div.name,divId:div.id,subId:null,itemId:null,path:div.name,level:0});
+div.subs.forEach(sub=>{
+ALL_CODES.push({code:sub.id,name:sub.name,divId:div.id,subId:sub.id,itemId:null,path:div.name+" > "+sub.name,level:1});
+sub.items.forEach(item=>{
+ALL_CODES.push({code:item.id,name:item.name,divId:div.id,subId:sub.id,itemId:item.id,path:div.name+" > "+sub.name+" > "+item.name,level:2});
+});});});
+
+// Synonyms with common misspellings
+const SYN={"fridge":"refrigerator","stove":"range oven","ac":"hvac air conditioning","mini split":"hvac equipment","minisplit":"hvac equipment","mini-split":"hvac equipment","lvp":"vinyl lvp flooring","plywood":"sheathing subfloor lumber","2x4":"dimensional lumber","2x6":"dimensional lumber","2x8":"dimensional lumber","2x10":"dimensional lumber","2x12":"dimensional lumber","sheetrock":"drywall gypsum","tyvek":"building wrap membrane","pex":"plumbing pipe","copper":"plumbing pipe","romex":"electrical wire","gfci":"electrical outlet","can light":"electrical fixtures recessed","recessed light":"electrical fixtures","baseboard heat":"hvac","tub":"plumbing fixtures bathtub","toilet":"plumbing fixtures","vanity":"vanity cabinets bathroom","granite":"stone countertops","quartz":"stone countertops","backsplash":"tile ceramic","grout":"tile ceramic","clapboard":"siding","shingle":"roofing asphalt","soffit":"exterior trim","fascia":"exterior trim","gutter":"gutters","downspout":"downspouts","deadbolt":"hardware door","lockset":"hardware door","smoke detector":"fire alarm electrical","disposal":"garbage disposal","microwave":"microwave hood","range hood":"microwave hood","washer":"washer standard","dryer":"dryer standard","dishwasher":"dishwasher","shower":"plumbing fixtures","cabinet":"kitchen cabinets vanity","countertop":"countertops","tile":"ceramic tile flooring","paint":"painting","primer":"painting","carpet":"carpet flooring","hardwood":"hardwood flooring","trim":"millwork trim","molding":"millwork trim","casing":"millwork trim","baseboard":"millwork trim","crown":"millwork trim","dumpster":"dumpsters trash","porta potty":"toilets","scaffolding":"scaffolding","crane":"crane hoisting","generator":"generator","lull":"lull telehandler","scissor lift":"man lift","demo":"demolition","excavation":"earthwork grading","rebar":"concrete foundation","cement":"concrete","footing":"footings foundation","slab":"slab grade concrete","block":"cmu masonry","brick":"brick masonry","steel":"structural steel","beam":"beams structural","column":"columns structural","joist":"trusses floor","rafter":"trusses roof","truss":"trusses","osb":"sheathing","insulation":"insulation","spray foam":"spray foam insulation","batt":"fiberglass batt insulation","tpo":"epdm tpo roofing","membrane":"roofing membrane waterproofing","flashing":"flashings metal","fiber cement":"fiber cement siding","door":"doors","window":"windows vinyl","glass":"glass glazing","drywall":"drywall gypsum","mud":"drywall finish","mailbox":"mailboxes","mirror":"mirrors","fire extinguisher":"fire extinguishers","shower door":"shower doors","blinds":"blinds horizontal","appliance":"appliances residential","elevator":"elevators","pipe":"plumbing pipe","valve":"plumbing","water heater":"plumbing equipment","boiler":"hvac equipment","furnace":"hvac equipment","thermostat":"hvac","ductwork":"hvac rough","duct":"hvac rough","wire":"electrical wire","wiring":"electrical rough","panel":"electrical panel","breaker":"electrical panel","outlet":"electrical finish","switch":"electrical finish","light":"electrical fixtures","fixture":"electrical fixtures","conduit":"electrical rough","fan":"electrical fixtures","permit":"permits","insurance":"insurance","bond":"bonds","survey":"survey","architect":"architectural","engineer":"engineering","lawyer":"legal","attorney":"legal","appraisal":"appraisal bank","closing":"closing costs","title":"title insurance","broker":"broker commissions","interest":"construction loan interest","loan":"financing construction loan",
+// Common misspellings
+"refridgerator":"refrigerator","refridgerater":"refrigerator","refrigerater":"refrigerator","eletrical":"electrical","electical":"electrical","elecrical":"electrical","insulaton":"insulation","insualtion":"insulation","insullation":"insulation","plumming":"plumbing","plubming":"plumbing","concreete":"concrete","concrte":"concrete","drywll":"drywall","drywal":"drywall","sheetrok":"drywall gypsum","cabinetry":"cabinets kitchen vanity","cabnet":"cabinets","cabinit":"cabinets","floring":"flooring","ceeling":"ceiling acoustical","cieling":"ceiling","lanscaping":"landscaping","demolision":"demolition","demoltion":"demolition","masonary":"masonry","massonary":"masonry","carpentary":"carpentry","waterprofing":"waterproofing","mechanial":"mechanical plumbing hvac","structual":"structural steel","ventilation":"hvac duct"};
+
+// ================================================================
+// FUZZY MATCHING ENGINE
+// ================================================================
+
+function editDist(a,b){
+if(!a.length)return b.length;if(!b.length)return a.length;
+const m=[];for(let i=0;i<=b.length;i++)m[i]=[i];for(let j=0;j<=a.length;j++)m[0][j]=j;
+for(let i=1;i<=b.length;i++)for(let j=1;j<=a.length;j++){
+const c=b[i-1]===a[j-1]?0:1;m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+c);}
+return m[b.length][a.length];}
+
+function fuzzy(word,target){
+if(word===target)return 10;
+if(target.startsWith(word)&&word.length>=3)return 8;
+if(word.startsWith(target)&&target.length>=3)return 6;
+if(target.includes(word)&&word.length>=3)return 5;
+if(word.includes(target)&&target.length>=3)return 4;
+const maxD=word.length<=4?1:word.length<=7?2:3;
+const d=editDist(word,target);
+if(d<=maxD)return Math.max(1,7-d*2);
+if(word.length>=5&&target.length>=5){const pD=editDist(word.slice(0,5),target.slice(0,5));if(pD<=1)return 3;}
+return 0;}
+
+function matchCodes(text){
+if(!text||text.length<2)return[];
+let exp=text.toLowerCase();
+Object.entries(SYN).forEach(([k,v])=>{
+if(exp.includes(k)){exp+=" "+v;}
+else{const ws=exp.split(/[\s,./;:()\-]+/);for(const w of ws){if(w.length>=3&&editDist(w,k)<=(k.length<=5?1:2)){exp+=" "+v;break;}}}
+});
+const words=exp.split(/[\s,./;:()\-]+/).filter(w=>w.length>1);
+const scores={};
+ALL_CODES.forEach(entry=>{
+let score=0;
+const nw=entry.name.toLowerCase().split(/[\s,./;:()\-&]+/).filter(w=>w.length>1);
+const bonus=entry.level===2?1.5:entry.level===1?1.2:1;
+words.forEach(word=>{let best=0;nw.forEach(n=>{const m=fuzzy(word,n);if(m>best)best=m;});score+=best*bonus;
+if(entry.path.toLowerCase().includes(word)&&word.length>=4)score+=2;});
+if(score>0)scores[entry.code]={score:Math.round(score),entry};
+});
+return Object.values(scores).sort((a,b)=>b.score-a.score).slice(0,6);}
+
+// ================================================================
+// STATE
+// ================================================================
+
+let budgets={};
+let purchases=[];
+let selCode=null;
+let isPd=true;
+let showAll=false;
+let opened={}; // which divs/subs are expanded
+
+ALL_CODES.forEach(c=>{budgets[c.code]=budgets[c.code]||{original:0,adj:0};});
+
+const SK="dev-tracker-v4";
+async function load(){try{if(window.storage){const r=await window.storage.get(SK);if(r?.value){const d=JSON.parse(r.value);if(d.budgets)budgets=d.budgets;if(d.purchases)purchases=d.purchases;}return;}}catch(e){}try{const r=localStorage.getItem(SK);if(r){const d=JSON.parse(r);if(d.budgets)budgets=d.budgets;if(d.purchases)purchases=d.purchases;}}catch(e){}}
+async function save(){const d=JSON.stringify({budgets,purchases});try{if(window.storage){await window.storage.set(SK,d);return;}}catch(e){}try{localStorage.setItem(SK,d)}catch(e){}}
+
+// ================================================================
+// COMPUTED
+// ================================================================
+
+function codeTotals(code){
+const b=budgets[code]||{original:0,adj:0};const cur=b.original+b.adj;
+let committed=0,spent=0;
+purchases.forEach(p=>{if(p.code!==code)return;const net=p.amount-(p.refund||0);committed+=net;if(p.paid)spent+=net;});
+return{original:b.original,adj:b.adj,cur,committed,spent,left:cur-spent,projected:Math.max(committed,cur),variance:cur-Math.max(committed,cur)};}
+
+function rollUp(codes){const s={original:0,adj:0,cur:0,committed:0,spent:0,left:0,projected:0,variance:0};codes.forEach(c=>{const t=codeTotals(c);Object.keys(s).forEach(k=>s[k]+=t[k]);});return s;}
+function divCodes(div){const c=[];div.subs.forEach(s=>{c.push(s.id);s.items.forEach(i=>c.push(i.id));});return c;}
+function subCodes(sub){return[sub.id,...sub.items.map(i=>i.id)];}
+function hasAct(codes){return codes.some(c=>{const b=budgets[c];if(b&&(b.original||b.adj))return true;return purchases.some(p=>p.code===c);});}
+function fmt(n){if(!n)return"$–";const neg=n<0;return(neg?"(":"")+"$"+Math.abs(Math.round(n)).toLocaleString("en-US")+(neg?")":"");}
+function vc(n){return n>0?"pos":n<0?"neg":"";}
+
+// ================================================================
+// EVENT DELEGATION — ALL CLICKS HANDLED HERE
+// ================================================================
+
+document.addEventListener("click",function(e){
+  const t=e.target;
+
+  // Tabs
+  if(t.classList.contains("tab")){
+    document.querySelectorAll(".tab").forEach(b=>b.classList.remove("on"));
+    document.querySelectorAll(".tb").forEach(b=>b.classList.remove("on"));
+    t.classList.add("on");
+    document.getElementById("t-"+t.dataset.tab).classList.add("on");
+    return;
+  }
+
+  // Paid toggle
+  if(t.classList.contains("po")){
+    document.querySelectorAll(".po").forEach(b=>b.classList.remove("on"));
+    t.classList.add("on");
+    isPd=t.dataset.v==="y";
+    return;
+  }
+
+  // Log It button
+  if(t.id==="btnLogIt"){addPx();return;}
+
+  // Grid buttons
+  if(t.id==="btnExpand"){DIVS.forEach(d=>{opened[d.id]=true;d.subs.forEach(s=>{if(s.items.length)opened[s.id]=true;});});renderGrid();return;}
+  if(t.id==="btnCollapse"){opened={};renderGrid();return;}
+  if(t.id==="btnTog"){showAll=!showAll;t.textContent=showAll?"Hide empty":"Show all rows";renderGrid();return;}
+
+  // Grid row clicks (event delegation on table)
+  const row=t.closest("tr[data-id]");
+  if(row){
+    const id=row.dataset.id;
+    const type=row.dataset.type;
+    if(type==="div"||type==="sub"){
+      opened[id]=!opened[id];
+      renderGrid();
+      return;
+    }
+  }
+
+  // Grid cell edit
+  const cell=t.closest("td[data-edit]");
+  if(cell&&!cell.querySelector("input")){
+    e.stopPropagation();
+    const code=cell.dataset.code;
+    const field=cell.dataset.edit;
+    startCellEdit(cell,code,field);
+    return;
+  }
+
+  // Suggest box pick
+  const si=t.closest(".si");
+  if(si){pickCode(si.dataset.code);return;}
+
+  // Clear code pick
+  if(t.classList.contains("x")&&t.closest(".cpick")){clearCode();return;}
+
+  // Purchase actions
+  if(t.dataset.action){
+    const id=parseInt(t.dataset.pid);
+    if(t.dataset.action==="markPaid"){const p=purchases.find(x=>x.id===id);if(p){p.paid=true;save();renderAll();}}
+    if(t.dataset.action==="toSite"){const p=purchases.find(x=>x.id===id);if(p){p.material="on_site";save();renderAll();}}
+    if(t.dataset.action==="toDone"){const p=purchases.find(x=>x.id===id);if(p){p.material="installed";save();renderAll();}}
+    if(t.dataset.action==="refund"){doRefund(id);}
+    return;
+  }
+});
+
+// Filter dropdown
+document.getElementById("fC").addEventListener("change",renderPx);
+
+// ================================================================
+// QTY × UNIT PRICE
+// ================================================================
+
+const txQty=document.getElementById("txQty");
+const txUnit=document.getElementById("txUnit");
+const txTotalEl=document.getElementById("txTotal");
+
+function updateTotal(){
+  const qty=parseFloat(txQty.value)||0;
+  const unit=parseFloat(txUnit.value)||0;
+  txTotalEl.textContent=fmt(qty*unit);
+}
+txQty.addEventListener("input",updateTotal);
+txUnit.addEventListener("input",updateTotal);
+
+// ================================================================
+// SMART ENTRY
+// ================================================================
+
+const txW=document.getElementById("txWhat");
+const sBox=document.getElementById("sBox");
+let sIdx=-1;
+
+txW.addEventListener("input",()=>{
+  const val=txW.value.trim();
+  const matches=matchCodes(val);
+  if(!matches.length){sBox.classList.remove("show");sIdx=-1;return;}
+  let h=`<div class="sh">Where does this go? (↑↓ navigate, Enter pick)</div>`;
+  matches.forEach((m,i)=>{
+    const e=m.entry;
+    const lvl=e.level===2?"   └ ":e.level===1?" └ ":"";
+    const conf=m.score>=15?"● strong":m.score>=8?"◐ likely":"○ possible";
+    const cc=m.score>=15?"var(--grn)":m.score>=8?"var(--blue)":"var(--yel)";
+    h+=`<div class="si${i===sIdx?" sel":""}" data-code="${e.code}"><div style="flex:1;min-width:0"><div class="si-name">${lvl}${e.name}</div><div class="si-path">${e.path}</div></div><div style="text-align:right"><div class="si-code">${e.code}</div><div class="si-match" style="color:${cc}">${conf}</div></div></div>`;
+  });
+  sBox.innerHTML=h;sBox.classList.add("show");
+});
+
+txW.addEventListener("keydown",e=>{
+  const items=sBox.querySelectorAll(".si");if(!items.length)return;
+  if(e.key==="ArrowDown"){e.preventDefault();sIdx=Math.min(sIdx+1,items.length-1);items.forEach((el,i)=>el.classList.toggle("sel",i===sIdx));}
+  else if(e.key==="ArrowUp"){e.preventDefault();sIdx=Math.max(sIdx-1,0);items.forEach((el,i)=>el.classList.toggle("sel",i===sIdx));}
+  else if(e.key==="Enter"&&sIdx>=0){e.preventDefault();pickCode(items[sIdx].dataset.code);}
+  else if(e.key==="Escape"){sBox.classList.remove("show");sIdx=-1;}
+});
+txW.addEventListener("blur",()=>setTimeout(()=>sBox.classList.remove("show"),200));
+txW.addEventListener("focus",()=>{if(txW.value.trim().length>2)txW.dispatchEvent(new Event("input"));});
+
+function pickCode(code){selCode=code;const e=ALL_CODES.find(c=>c.code===code);
+document.getElementById("cPicked").innerHTML=`<span class="cpick">${e.name} <span style="opacity:.5">(${e.code})</span> <span class="x">✕</span></span>`;
+sBox.classList.remove("show");sIdx=-1;txUnit.focus();}
+function clearCode(){selCode=null;document.getElementById("cPicked").innerHTML="";}
+
+function addPx(){
+const what=txW.value.trim();
+const qty=parseFloat(txQty.value)||1;
+const unit=parseFloat(txUnit.value)||0;
+const total=qty*unit;
+const date=document.getElementById("txDate").value;
+const link=document.getElementById("txLink").value.trim();
+const taxEx=document.getElementById("txTaxEx").checked;
+
+if(!what){alert("Describe what you bought.");return;}
+if(!total){alert("Enter quantity and unit price.");return;}
+if(!selCode){const m=matchCodes(what);if(m.length){sBox.classList.add("show");alert("Pick a cost code from the suggestions.");}else alert("Couldn't match — add more detail.");return;}
+
+const isMat=confirm("Physical material arriving on site?\n\nYes → track delivery\nNo → labor, service, or fee");
+
+purchases.push({id:Date.now(),date:date||new Date().toISOString().split("T")[0],code:selCode,what,qty,unitPrice:unit,amount:total,paid:isPd,material:isMat?"ordered":"n/a",link,taxExempt:taxEx,refund:0,refundNote:""});
+
+txW.value="";clearCode();txQty.value="1";txUnit.value="";txTotalEl.textContent="$0";
+document.getElementById("txLink").value="";document.getElementById("txTaxEx").checked=false;
+save();renderAll();}
+
+function doRefund(id){const p=purchases.find(x=>x.id===id);if(!p)return;
+const a=prompt(`Refund for "${p.what}" (${fmt(p.amount)}):\nAmount?`,p.amount);if(a===null)return;
+const ra=parseFloat(a);if(!ra||ra<=0||ra>p.amount){alert("Invalid.");return;}
+p.refund=ra;p.refundNote=prompt("Reason/memo (optional):")||"";save();renderAll();}
+
+// ================================================================
+// GRID CELL EDITING
+// ================================================================
+
+function startCellEdit(td,code,field){
+const val=budgets[code]?.[field]||0;const orig=td.innerHTML;
+const inp=document.createElement("input");inp.type="number";inp.className="ci";inp.value=val||"";inp.placeholder="0";
+td.innerHTML="";td.appendChild(inp);inp.focus();inp.select();
+const done=()=>{if(!budgets[code])budgets[code]={original:0,adj:0};budgets[code][field]=parseFloat(inp.value)||0;save();renderAll();};
+inp.addEventListener("blur",done);
+inp.addEventListener("keydown",e=>{if(e.key==="Enter")inp.blur();if(e.key==="Escape"){td.innerHTML=orig;}});
+inp.addEventListener("click",e=>e.stopPropagation());}
+
+// ================================================================
+// RENDER: GRID
+// ================================================================
+
+function renderGrid(){
+const cols=["Category","Budget","Adj","Current","Bought","Spent","Left","Projected","Variance"];
+let h="<thead><tr>";cols.forEach(c=>h+=`<th>${c}</th>`);h+="</tr></thead><tbody>";
+
+SEC_ORDER.forEach(sec=>{
+h+=`<tr data-type="sec"><td colspan="${cols.length}">${sec.label}</td></tr>`;
+sec.divIds.forEach(divId=>{
+const div=DIVS.find(d=>d.id===divId);if(!div||!div.subs.length)return;
+const ac=divCodes(div);const t=rollUp(ac);const isOpen=opened[divId];
+const dim=(!hasAct(ac)&&!isOpen)?' style="opacity:.4"':'';
+h+=`<tr data-type="div" data-id="${divId}"><td${dim}><span class="arrow${isOpen?' open':''}">▶</span> ${div.name} <span style="font-family:var(--mn);font-size:9px;color:var(--m);margin-left:4px">${divId}</span></td>`;
+h+=gcells(t)+"</tr>";
+
+if(isOpen){div.subs.forEach(sub=>{
+const sc=subCodes(sub);const st=rollUp(sc);const subOpen=opened[sub.id];
+const sdim=!hasAct(sc)?' style="opacity:.5"':'';
+h+=`<tr data-type="sub" data-id="${sub.id}"><td style="padding-left:24px"${sdim}><span class="arrow${subOpen?' open':''}">${sub.items.length?'▶':'·'}</span> ${sub.name} <span style="font-family:var(--mn);font-size:8px;color:var(--m)">${sub.id}</span></td>`;
+h+=gcells(st,sub.id)+"</tr>";
+
+if(subOpen&&sub.items.length){
+let vis=0;
+sub.items.forEach(item=>{const it=codeTotals(item.id);
+if(!showAll&&!it.original&&!it.adj&&!it.committed)return;vis++;
+h+=`<tr data-type="item"><td>${item.name} <span style="font-family:var(--mn);font-size:8px;color:var(--m)">${item.id}</span></td>`;
+h+=gcells(it,item.id)+"</tr>";});
+if(!vis)h+=`<tr data-type="hint"><td colspan="${cols.length}">${sub.items.length} line items — "Show all rows" or log a purchase</td></tr>`;
+}});}});
+
+const scc=[];sec.divIds.forEach(did=>{const d=DIVS.find(x=>x.id===did);if(d)scc.push(...divCodes(d));});
+const st=rollUp(scc);h+=`<tr class="tot"><td>Total ${sec.label}</td>${gcells(st)}</tr>`;});
+
+const allC=[];DIVS.forEach(d=>allC.push(...divCodes(d)));const gt=rollUp(allC);
+h+=`<tr class="grand"><td>Grand Total</td><td>${fmt(gt.original)}</td><td>${fmt(gt.adj)}</td><td>${fmt(gt.cur)}</td><td>${fmt(gt.committed)}</td><td>${fmt(gt.spent)}</td><td>${fmt(gt.left)}</td><td>${fmt(gt.projected)}</td><td style="color:${gt.variance<0?'#FCA5A5':'#86EFAC'}">${fmt(gt.variance)}</td></tr>`;
+h+="</tbody>";document.getElementById("cGrid").innerHTML=h;}
+
+function gcells(t,editCode){
+let h="";
+if(editCode){
+h+=`<td class="ed" data-edit="original" data-code="${editCode}">${fmt(t.original)}</td>`;
+h+=`<td class="ed" data-edit="adj" data-code="${editCode}">${fmt(t.adj)}</td>`;
+}else{h+=`<td>${fmt(t.original)}</td><td>${fmt(t.adj)}</td>`;}
+h+=`<td>${fmt(t.cur)}</td><td>${fmt(t.committed)}</td><td>${fmt(t.spent)}</td><td>${fmt(t.left)}</td><td>${fmt(t.projected)}</td><td class="${vc(t.variance)}">${fmt(t.variance)}</td>`;
+return h;}
+
+// ================================================================
+// RENDER: OVERVIEW
+// ================================================================
+
+function renderOverview(){
+const all=rollUp(ALL_CODES.filter(c=>c.level>0).map(c=>c.code));
+const pct=all.cur?Math.round(all.spent/all.cur*100):0;
+document.getElementById("oSums").innerHTML=`
+<div class="sc"><div class="lbl">Budget</div><div class="sv">${fmt(all.cur)}</div><div class="ss">${purchases.length} purchases</div></div>
+<div class="sc"><div class="lbl">Spent</div><div class="sv">${fmt(all.spent)}</div><div class="ss">${pct}%</div></div>
+<div class="sc"><div class="lbl">Left</div><div class="sv" style="color:${all.left<0?'var(--red)':'var(--grn)'}">${fmt(all.left)}</div></div>
+<div class="sc"><div class="lbl">Variance</div><div class="sv ${vc(all.variance)}">${fmt(all.variance)}</div><div class="ss">${all.variance>=0?"under":"over"} budget</div></div>`;
+const sp=all.cur?all.spent/all.cur*100:0;const cp=all.cur?(all.committed-all.spent)/all.cur*100:0;
+document.getElementById("burnBar").innerHTML=`<div style="width:${sp}%;background:var(--dk);transition:.3s"></div><div style="width:${Math.max(0,cp)}%;background:#93C5FD;transition:.3s"></div>`;
+document.getElementById("burnLbl").textContent=`${fmt(all.spent)} of ${fmt(all.cur)}`;
+document.getElementById("burnLeg").innerHTML=`<span style="font-size:10px;color:var(--t2);display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;background:var(--dk);border-radius:2px;display:inline-block"></span>Spent</span><span style="font-size:10px;color:var(--t2);display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;background:#93C5FD;border-radius:2px;display:inline-block"></span>Bought not paid</span><span style="font-size:10px;color:var(--t2);display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;background:#F1F5F9;border-radius:2px;display:inline-block"></span>Remaining</span>`;
+const recent=purchases.slice(-5).reverse();
+document.getElementById("recentAct").innerHTML=recent.length?recent.map(p=>{const e=ALL_CODES.find(c=>c.code===p.code);
+return`<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--bl)"><span style="font-family:var(--mn);font-size:10px;color:var(--m);flex-shrink:0">${p.date}</span><span style="font-size:12px;flex:1">${p.what}</span><span style="font-family:var(--mn);font-size:10px;color:var(--m)">${e?e.name:""}</span><span style="font-family:var(--mn);font-size:11px;font-weight:600">${fmt(p.amount)}</span></div>`;}).join(""):`<div class="empty" style="padding:20px"><p>No activity yet</p></div>`;
+document.getElementById("hSub").textContent=`${fmt(all.cur)} budget · ${fmt(all.spent)} spent · ${purchases.length} purchases`;}
+
+function renderMSums(){const all=rollUp(ALL_CODES.filter(c=>c.level>0).map(c=>c.code));const pct=all.cur?Math.round(all.spent/all.cur*100):0;
+document.getElementById("mSums").innerHTML=`<div class="sc"><div class="lbl">Budget</div><div class="sv">${fmt(all.cur)}</div></div><div class="sc"><div class="lbl">Bought</div><div class="sv">${fmt(all.committed)}</div><div class="ss">${fmt(all.committed-all.spent)} unpaid</div></div><div class="sc"><div class="lbl">Spent</div><div class="sv">${fmt(all.spent)}</div><div class="ss">${pct}%</div></div><div class="sc"><div class="lbl">Left</div><div class="sv" style="color:${all.left<0?'var(--red)':'var(--grn)'}">${fmt(all.left)}</div></div>`;}
+
+// ================================================================
+// RENDER: PURCHASE LOG
+// ================================================================
+
+function renderPx(){
+const body=document.getElementById("pBd");const empty=document.getElementById("pEm");
+const fc=document.getElementById("fC").value;
+let list=purchases.slice().reverse();
+if(fc)list=list.filter(p=>p.code===fc||p.code.startsWith(fc));
+if(!list.length){body.innerHTML="";empty.style.display="block";return;}
+empty.style.display="none";
+body.innerHTML=list.map(p=>{
+const e=ALL_CODES.find(c=>c.code===p.code);const hr=p.refund>0;
+const ml={ordered:"Ordered",on_site:"On Site",installed:"Installed","n/a":"—"};
+const mb={ordered:"b-y",on_site:"b-b",installed:"b-g","n/a":"b-x"};
+return`<tr${hr?' style="background:var(--rbg)"':""}>
+<td style="font-family:var(--mn);font-size:10px;white-space:nowrap">${p.date}</td>
+<td style="max-width:200px">${p.what}${hr?`<br><span style="font-size:10px;color:var(--red)">Refund: ${fmt(p.refund)}${p.refundNote?" — "+p.refundNote:""}</span>`:""}</td>
+<td style="font-size:10px">${e?e.name:p.code}<br><span style="font-family:var(--mn);font-size:9px;color:var(--m)">${p.code}</span></td>
+<td style="text-align:right;font-family:var(--mn)">${p.qty||1}</td>
+<td style="text-align:right;font-family:var(--mn)">${fmt(p.unitPrice||p.amount)}</td>
+<td style="text-align:right;font-family:var(--mn);font-weight:600">${fmt(p.amount)}</td>
+<td>${hr?`<span class="badge b-r">Refunded</span>`:p.paid?`<span class="badge b-g">Paid</span>`:`<span class="badge b-y">Not yet</span> <button class="btn bs bg" data-action="markPaid" data-pid="${p.id}">→ Paid</button>`}</td>
+<td>${p.material!=="n/a"?`<span class="badge ${mb[p.material]}">${ml[p.material]}</span>${p.material==="ordered"?` <button class="btn bs bg" data-action="toSite" data-pid="${p.id}">→ Site</button>`:p.material==="on_site"?` <button class="btn bs bg" data-action="toDone" data-pid="${p.id}">→ Done</button>`:""}`:""}</td>
+<td>${p.taxExempt?`<span class="badge tax-badge">Exempt</span>`:""}</td>
+<td>🔒 ${!hr?`<button class="btn bs br" data-action="refund" data-pid="${p.id}">Refund</button>`:""}</td>
+</tr>`;}).join("");}
+
+// ================================================================
+// INIT
+// ================================================================
+
+function renderAll(){renderOverview();renderMSums();renderGrid();renderPx();}
+
+(async()=>{
+await load();
+// Populate filter dropdown
+document.getElementById("fC").innerHTML=`<option value="">All</option>`+DIVS.map(d=>`<option value="${d.id}">${d.name}</option>`).join("");
+document.getElementById("txDate").value=new Date().toISOString().split("T")[0];
+renderAll();
+})();
+</script>
+</body>
+</html>
